@@ -4,13 +4,15 @@
     measure_run("baseline", ds)
 
 Writes to /mnt/cluster_storage/catalog_demo/runs/<run_name>/:
-  metrics.json  rows/s, GPU utilization, schema_ok % (records that match the schema)
+  metrics.json  rows/s, the slowest operator and its rows/s, GPU utilization,
+                schema_ok % (records that match the schema)
   stats.txt     Ray Data's per-operator stats (where the time went)
 The output rows go to /mnt/cluster_storage/catalog_demo/output/<run_name>/.
 The output must have a `raw_output` column: the model's JSON text.
 """
 import json
 import os
+import re
 import subprocess
 import threading
 import time
@@ -52,6 +54,23 @@ def _watch_gpu_nodes(samplers, done):
         done.wait(5)
 
 
+def slowest_operator(stats):
+    """The operator with the longest wall time in Ray Data's stats, and its rows/s.
+
+    Its rows/s is the pipeline's steady rate: model start-up happens before its first task.
+    """
+    slowest = None
+    for part in re.split(r"\n(?=Operator \d+ )", stats):
+        head = re.match(r"Operator \d+ (.+?): \d+ tasks executed, \d+ blocks produced in ([\d.]+)s", part)
+        rows = re.search(r"Total output num rows: (\d+)", part)
+        if head and rows and (slowest is None or float(head.group(2)) > slowest[1]):
+            slowest = (head.group(1), float(head.group(2)), int(rows.group(1)))
+    if slowest is None:
+        return None, None
+    name, seconds, rows = slowest
+    return name, round(rows / seconds, 2) if seconds else None
+
+
 def _strings(value, n):
     return isinstance(value, list) and len(value) == n and all(isinstance(v, str) for v in value)
 
@@ -91,16 +110,19 @@ def measure_run(run_name, ds):
     used = [u for u in per_gpu if u > 1]
 
     out = ray.data.read_parquet(out_dir, columns=["raw_output"]).to_pandas()
+    stats = ds.stats()
+    slowest, slowest_rows_per_s = slowest_operator(stats)
     metrics = {
         "run": run_name,
         "rows": len(out),
         "wall_s": round(wall_s, 1),
         "rows_per_s": round(len(out) / wall_s, 2),
+        "slowest_operator": slowest,
+        "slowest_op_rows_per_s": slowest_rows_per_s,
         "gpus_used": len(used),
         "gpu_util_pct": round(sum(used) / len(used), 1) if used else 0.0,
         "schema_ok_pct": round(100 * out["raw_output"].map(schema_ok).mean(), 1),
     }
-    stats = ds.stats()
     with open(os.path.join(run_dir, "stats.txt"), "w") as f:
         f.write(stats)
     with open(os.path.join(run_dir, "metrics.json"), "w") as f:
