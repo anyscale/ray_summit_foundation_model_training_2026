@@ -7,7 +7,7 @@ import json
 import os
 
 RUNS = "/mnt/cluster_storage/catalog_demo/runs"
-COLUMNS = ["run", "rows", "wall_s", "rows_per_s", "slowest_op_rows_per_s", "gpus_used", "gpu_util_pct", "schema_ok_pct"]
+COLUMNS = ["run", "rows", "wall_s", "rows_per_s", "gpus_used", "gpu_util_pct", "schema_ok_pct"]
 
 paths = sorted(glob.glob(f"{RUNS}/*/metrics.json"), key=os.path.getmtime)
 rows = [json.load(open(p)) for p in paths]
