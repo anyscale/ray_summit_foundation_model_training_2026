@@ -3,11 +3,11 @@
     python pipeline_fast.py --run-name fast --limit 300
     python pipeline_fast.py --run-name fast-3gpu --limit 1000 --gpus 3 --cpu-only-nodes
 
-1. read      the catalog parquet
+1. read      the catalog parquet, in small blocks so every GPU gets work
 2. download  every image with Ray Data's download(), many in flight (CPU)
 3. resize    decode, shrink to at most 448 px, re-encode as JPEG     (CPU)
 4. enrich    Qwen3-VL with ray.data.llm: vLLM keeps the GPU full,   (GPU)
-             and a JSON schema makes every answer valid JSON
+             and a JSON schema makes every answer match the schema
 5. write     parquet
 """
 import argparse
@@ -64,8 +64,8 @@ def from_response(row):
 
 
 def build(limit=None, gpus=1, batch_size=32, cpu_only_nodes=False):
-    # CPU stages can be kept off the GPU nodes, so the GPU nodes only run the model.
-    cpu_args = {"resources": {"anyscale/cpu_only:true": 0.001}} if cpu_only_nodes else {}
+    # CPU stages can run on the CPU-only node group, so the GPU nodes only run the model.
+    cpu_nodes = {"label_selector": {"ray.io/node-group": "16cpu-64gb"}} if cpu_only_nodes else {}
 
     enrich = build_processor(
         vLLMEngineProcessorConfig(
@@ -83,8 +83,10 @@ def build(limit=None, gpus=1, batch_size=32, cpu_only_nodes=False):
     ds = ray.data.read_parquet(CATALOG)
     if limit:
         ds = ds.limit(limit)
+    # The catalog is one file. Small blocks let every GPU replica take work at the same time.
+    ds = ds.repartition(target_num_rows_per_block=batch_size)
     ds = ds.with_column("image_bytes", download("image_url"))
-    ds = ds.map_batches(resize_images, batch_size=64, **cpu_args)
+    ds = ds.map_batches(resize_images, batch_size=64, **cpu_nodes)
     return enrich(ds)
 
 
