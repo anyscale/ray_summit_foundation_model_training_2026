@@ -4,7 +4,7 @@
     python pipeline_fast.py --run-name fast-3gpu --limit 1000 --gpus 3 --cpu-only-nodes
 
 1. read      the catalog parquet
-2. download  every image, many requests in flight                   (CPU)
+2. download  every image with Ray Data's download(), many in flight (CPU)
 3. resize    decode, shrink to at most 448 px, re-encode as JPEG     (CPU)
 4. enrich    Qwen3-VL with ray.data.llm: vLLM keeps the GPU full,   (GPU)
              and a JSON schema makes every answer valid JSON
@@ -16,6 +16,7 @@ import io
 
 import ray
 from pydantic import BaseModel
+from ray.data.expressions import download
 from ray.data.llm import build_processor, vLLMEngineProcessorConfig
 
 from measure import measure_run
@@ -29,15 +30,6 @@ class Record(BaseModel):
     attributes: list[str]
     search_tags: list[str]
     description: str
-
-
-def download_images(batch):
-    import requests
-    from concurrent.futures import ThreadPoolExecutor
-
-    with ThreadPoolExecutor(16) as pool:
-        batch["image_bytes"] = list(pool.map(lambda url: requests.get(url, timeout=30).content, batch["image_url"]))
-    return batch
 
 
 def resize_images(batch):
@@ -90,7 +82,7 @@ def build(limit=None, gpus=1, batch_size=32, cpu_only_nodes=False):
     ds = ray.data.read_parquet(CATALOG)
     if limit:
         ds = ds.limit(limit)
-    ds = ds.map_batches(download_images, batch_size=64, **cpu_args)
+    ds = ds.with_column("image_bytes", download("image_url"))
     ds = ds.map_batches(resize_images, batch_size=64, **cpu_args)
     return enrich(ds)
 
