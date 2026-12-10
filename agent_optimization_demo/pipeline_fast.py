@@ -15,7 +15,9 @@ import base64
 import io
 
 import ray
-from pydantic import BaseModel
+from typing import Annotated
+
+from pydantic import BaseModel, Field
 from ray.data.expressions import download
 from ray.data.llm import build_processor, vLLMEngineProcessorConfig
 
@@ -27,8 +29,8 @@ MAX_SIDE = 448
 
 class Record(BaseModel):
     category: str
-    attributes: list[str]
-    search_tags: list[str]
+    attributes: Annotated[list[str], Field(min_length=3, max_length=3)]
+    search_tags: Annotated[list[str], Field(min_length=5, max_length=5)]
     description: str
 
 
