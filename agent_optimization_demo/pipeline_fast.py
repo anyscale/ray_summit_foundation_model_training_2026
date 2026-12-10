@@ -27,10 +27,11 @@ MAX_SIDE = 448
 
 
 class Record(BaseModel):
-    category: str
-    attributes: Annotated[list[str], Field(min_length=3, max_length=3)]
-    search_tags: Annotated[list[str], Field(min_length=5, max_length=5)]
-    description: str
+    # Length limits make the grammar close every string: a small model can loop inside a string.
+    category: Annotated[str, Field(max_length=60)]
+    attributes: Annotated[list[Annotated[str, Field(max_length=60)]], Field(min_length=3, max_length=3)]
+    search_tags: Annotated[list[Annotated[str, Field(max_length=60)]], Field(min_length=5, max_length=5)]
+    description: Annotated[str, Field(max_length=300)]
 
 
 def resize_images(batch):
