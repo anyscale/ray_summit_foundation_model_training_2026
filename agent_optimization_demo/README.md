@@ -39,7 +39,8 @@ python pipeline.py --run-name baseline --limit 300
 
 Every run writes two files to `/mnt/cluster_storage/catalog_demo/runs/<run-name>/`:
 
-- `metrics.json`: rows/s, GPU utilization (from nvidia-smi), and the % of outputs that are valid JSON
+- `metrics.json`: rows/s, GPU utilization (from nvidia-smi), and `schema_ok_pct`: the % of records that
+  parse as JSON and match the schema (4 keys, 3 attributes, 5 search tags)
 - `stats.txt`: Ray Data's stats for every operator: where the time went
 
 ## Step 3: give it to the agent

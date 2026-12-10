@@ -6,7 +6,7 @@ This is the prompt for the live demo. Paste it into Claude Code, started in this
 
 - Find the bottleneck from measurements, not by guessing. Every run writes `metrics.json` and `stats.txt` to `/mnt/cluster_storage/catalog_demo/runs/<run-name>/`.
 - Quick runs: `python pipeline.py --run-name <name> --limit 300`. Keep `measure_run` so the numbers compare.
-- Prove each change with a run. Keep the output the same: one JSON record per product with `category`, `attributes`, `search_tags` and `description`, in a `raw_output` column. Valid JSON must stay at 100%.
+- Prove each change with a run. Keep the output the same: one JSON record per product with `category`, `attributes`, `search_tags` and `description`, in a `raw_output` column. Every record must match the schema: `schema_ok_pct` must be 100%.
 - Write idiomatic Ray: clear stages, `ray.data.llm` for the model if it fits.
 - You may add CPU-only nodes (the `16cpu-64gb` group: m5.4xlarge, 0 to 4 nodes) and use up to 3 T4 GPUs.
-- Write `REPORT.md`: before and after rows/s, GPU utilization and valid JSON %, what you changed and why, the cluster you recommend, and the time for 38M products.
+- Write `REPORT.md`: before and after rows/s, GPU utilization and schema_ok %, what you changed and why, the cluster you recommend, and the time for 38M products.

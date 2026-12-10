@@ -4,7 +4,7 @@
     measure_run("baseline", ds)
 
 Writes to /mnt/cluster_storage/catalog_demo/runs/<run_name>/:
-  metrics.json  rows/s, GPU utilization, valid JSON %
+  metrics.json  rows/s, GPU utilization, schema_ok % (records that match the schema)
   stats.txt     Ray Data's per-operator stats (where the time went)
 The output rows go to /mnt/cluster_storage/catalog_demo/output/<run_name>/.
 The output must have a `raw_output` column: the model's JSON text.
@@ -19,7 +19,6 @@ import ray
 from ray.util.scheduling_strategies import NodeAffinitySchedulingStrategy
 
 DEMO_ROOT = "/mnt/cluster_storage/catalog_demo"
-REQUIRED_KEYS = {"category": str, "attributes": list, "search_tags": list, "description": str}
 
 
 @ray.remote(num_cpus=0)
@@ -53,12 +52,21 @@ def _watch_gpu_nodes(samplers, done):
         done.wait(5)
 
 
-def is_valid(text):
+def _strings(value, n):
+    return isinstance(value, list) and len(value) == n and all(isinstance(v, str) for v in value)
+
+
+def schema_ok(text):
+    """True when the text is one JSON record that matches the schema in the prompt:
+    category and description are strings, 3 attributes, 5 search tags. A ```json fence is allowed."""
+    text = (text or "").strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
     try:
         obj = json.loads(text)
-    except (TypeError, ValueError):
+    except ValueError:
         return False
-    return isinstance(obj, dict) and all(isinstance(obj.get(k), t) for k, t in REQUIRED_KEYS.items())
+    return (isinstance(obj, dict) and isinstance(obj.get("category"), str)
+            and isinstance(obj.get("description"), str)
+            and _strings(obj.get("attributes"), 3) and _strings(obj.get("search_tags"), 5))
 
 
 def measure_run(run_name, ds):
@@ -90,7 +98,7 @@ def measure_run(run_name, ds):
         "rows_per_s": round(len(out) / wall_s, 2),
         "gpus_used": len(used),
         "gpu_util_pct": round(sum(used) / len(used), 1) if used else 0.0,
-        "valid_json_pct": round(100 * out["raw_output"].map(is_valid).mean(), 1),
+        "schema_ok_pct": round(100 * out["raw_output"].map(schema_ok).mean(), 1),
     }
     stats = ds.stats()
     with open(os.path.join(run_dir, "stats.txt"), "w") as f:
