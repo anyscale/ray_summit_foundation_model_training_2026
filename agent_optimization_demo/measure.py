@@ -63,7 +63,9 @@ def slowest_operator(stats):
     for part in re.split(r"\n(?=Operator \d+ )", stats):
         head = re.match(r"Operator \d+ (.+?): \d+ tasks executed, \d+ blocks produced in ([\d.]+)s", part)
         rows = re.search(r"Total output num rows: (\d+)", part)
-        if head and rows and (slowest is None or float(head.group(2)) > slowest[1]):
+        if not (head and rows) or "Write" in head.group(1):  # a write's "rows" are files
+            continue
+        if slowest is None or float(head.group(2)) > slowest[1]:
             slowest = (head.group(1), float(head.group(2)), int(rows.group(1)))
     if slowest is None:
         return None, None
