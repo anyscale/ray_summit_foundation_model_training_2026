@@ -2,8 +2,8 @@
 
     python check_env.py
 
-Prints the library versions, the Ray Data APIs the pipeline uses, where the
-images are stored, and the CPUs and GPUs of every node.
+Prints the library versions, the Ray Data APIs the pipeline uses, the data and
+model cache, and the CPUs and GPUs of every node.
 """
 import importlib
 import os
@@ -23,7 +23,8 @@ try:
 except Exception as e:  # noqa: BLE001
     print(f"ray.data.expressions.download: MISSING ({e!r})")
 print("ray.data.ExecutionResources:", hasattr(ray.data, "ExecutionResources"))
-print("ANYSCALE_ARTIFACT_STORAGE:", os.environ.get("ANYSCALE_ARTIFACT_STORAGE"))
+print("catalog:", os.path.isdir("/mnt/user_storage/vlm-demo/catalog_Electronics_10000.parquet"))
+print("model cache:", os.path.isdir("/mnt/user_storage/hf_cache/hub/models--Qwen--Qwen3-VL-2B-Instruct"))
 
 ray.init(address="auto", log_to_driver=False)
 head = ray.get_runtime_context().get_node_id()

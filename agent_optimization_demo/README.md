@@ -1,41 +1,51 @@
-# Agent optimization demo
+# Agent optimization demo: catalog enrichment with a VLM
 
-An agent gets a slow image embedding pipeline and one instruction: "this is slow, fix it." It reads Ray
-Data's stats, finds the bottleneck, proves each change with a sweep, adds CPU-only nodes to get past a
-single-pod ceiling, and writes a report.
+An agent gets a slow pipeline and one instruction: "this is slow, fix it." It measures the
+pipeline, finds the bottleneck, proves each change with a run, scales out past a one-pod limit,
+and writes a report.
+
+The pipeline enriches a product catalog. For every product, Qwen3-VL-2B looks at the product
+image and the title, and writes one JSON record:
 
 ```
-parquet manifest -> download (S3) -> decode + resize (CPU) -> embed, ViT-B/16 (GPU) -> write parquet
+parquet catalog -> download image -> decode -> Qwen3-VL (GPU) -> {category, attributes, search_tags, description} -> parquet
 ```
 
-The baseline runs the way many pipelines start: on one pod with 1 GPU and 10 CPUs, large JPEGs
-(4000x3000), and images that are decoded and normalized on the CPU.
+The data is 10,000 Amazon Electronics products (Amazon-Reviews-2023), with image URLs.
 
-## Cluster
+## Step 0: the workspace
 
-An Anyscale workspace on `anyscale/ray:2.60.1-py313-cu130`:
+| Setting | Value |
+|---|---|
+| Image | `anyscale/ray-llm:2.60.1-py312-cu130` (vLLM, torch and transformers are in the image) |
+| Head | m5.2xlarge |
+| GPU workers | g4dn.2xlarge (1x T4), min 2, max 3 |
+| CPU workers | m5.4xlarge (16 CPUs), min 0, max 4 |
 
-| Node group | Instance | Min | Max |
-|---|---|---|---|
-| head | m5.2xlarge | 1 | 1 |
-| GPU workers | g4dn.2xlarge (1x T4) | 2 | 3 |
-| CPU workers | m5.4xlarge (16 CPUs) | 0 | 4 |
+The baseline uses 1 GPU and 10 CPUs, like one pod. The CPU group and the extra GPUs give the
+agent room to scale out.
 
-The pipeline uses 1 GPU. The CPU group gives the agent somewhere to scale out to.
-
-## Set up once
+## Step 1: check the cluster
 
 ```bash
-pip install torch==2.9.1 torchvision==0.24.1   # a workspace installs it on every node
-python check_env.py                            # versions, APIs, nodes
-python make_data.py                            # 256 large JPEGs in S3 + a 20,000-row manifest
-python pipeline.py --run-name baseline         # the "before" numbers
+python check_env.py
 ```
 
-## Run the agent
+## Step 2: run the slow pipeline
 
-Start Claude Code in this folder and paste the prompt from `AGENT_PROMPT.md`. If a router or proxy is set
-in the shell, unset it first:
+```bash
+python pipeline.py --run-name baseline --limit 300
+```
+
+Every run writes two files to `/mnt/cluster_storage/catalog_demo/runs/<run-name>/`:
+
+- `metrics.json`: rows/s, GPU utilization (from nvidia-smi), and the % of outputs that are valid JSON
+- `stats.txt`: Ray Data's stats for every operator: where the time went
+
+## Step 3: give it to the agent
+
+Start Claude Code in this folder and paste the prompt from `AGENT_PROMPT.md`. If a router or
+proxy is set in the shell, unset it first:
 
 ```bash
 unset HTTPS_PROXY https_proxy ANTHROPIC_BASE_URL ANTHROPIC_CUSTOM_HEADERS API_TIMEOUT_MS ANTHROPIC_MODEL \
@@ -43,15 +53,18 @@ unset HTTPS_PROXY https_proxy ANTHROPIC_BASE_URL ANTHROPIC_CUSTOM_HEADERS API_TI
 claude
 ```
 
-Every run writes `metrics.json` (rows/s, GPU busy %) and `stats.txt` (Ray Data per-operator stats) to
-`/mnt/cluster_storage/agent_demo/runs/<run-name>/`.
+## Step 4: compare the runs
+
+```bash
+python compare.py
+```
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `pipeline.py` | The slow pipeline the agent gets |
+| `measure.py` | Runs a pipeline and writes its metrics and stats (every version uses it) |
+| `compare.py` | Prints every run's metrics side by side |
 | `AGENT_PROMPT.md` | The prompt for the agent |
-| `make_data.py` | Makes the images and the manifest |
-| `check_env.py` | Preflight |
-| `calibrate.py` | Used once to size the demo: decode ms per image, T4 images/s per model |
+| `check_env.py` | Preflight: versions, nodes, GPUs |

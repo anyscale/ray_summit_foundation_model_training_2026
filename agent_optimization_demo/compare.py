@@ -1,0 +1,17 @@
+"""Print every run's metrics side by side, oldest first.
+
+    python compare.py
+"""
+import glob
+import json
+import os
+
+RUNS = "/mnt/cluster_storage/catalog_demo/runs"
+COLUMNS = ["run", "rows", "wall_s", "rows_per_s", "gpus_used", "gpu_util_pct", "valid_json_pct"]
+
+paths = sorted(glob.glob(f"{RUNS}/*/metrics.json"), key=os.path.getmtime)
+rows = [json.load(open(p)) for p in paths]
+widths = {c: max(len(c), *(len(str(r.get(c, ""))) for r in rows)) for c in COLUMNS} if rows else {}
+print("  ".join(c.ljust(widths[c]) for c in COLUMNS))
+for r in rows:
+    print("  ".join(str(r.get(c, "")).ljust(widths[c]) for c in COLUMNS))
