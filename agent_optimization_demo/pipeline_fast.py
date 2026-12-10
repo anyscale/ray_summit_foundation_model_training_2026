@@ -13,10 +13,9 @@
 import argparse
 import base64
 import io
-
-import ray
 from typing import Annotated
 
+import ray
 from pydantic import BaseModel, Field
 from ray.data.expressions import download
 from ray.data.llm import build_processor, vLLMEngineProcessorConfig
