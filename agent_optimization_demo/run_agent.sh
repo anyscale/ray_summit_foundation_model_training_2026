@@ -9,7 +9,10 @@ unset HTTPS_PROXY https_proxy ANTHROPIC_BASE_URL ANTHROPIC_CUSTOM_HEADERS API_TI
   ANTHROPIC_SMALL_FAST_MODEL CLAUDE_CODE_SUBAGENT_MODEL ANTHROPIC_DEFAULT_{FABLE,HAIKU,OPUS,SONNET}_MODEL
 log=/mnt/cluster_storage/catalog_demo/logs/agent-$(date +%m%d-%H%M%S).jsonl
 mkdir -p "$(dirname "$log")"
-prompt=$(sed '1,/^---$/d' AGENT_PROMPT.md)
+prompt="$(sed '1,/^---$/d' AGENT_PROMPT.md)
+
+You run unattended: nobody can answer questions. Run each command in the foreground and wait for it.
+Do not stop before REPORT.md is written."
 echo "transcript: $log"
 ~/.local/bin/claude -p "$prompt" --permission-mode bypassPermissions --output-format stream-json --verbose > "$log" 2>&1
 echo "agent finished: exit $?"
