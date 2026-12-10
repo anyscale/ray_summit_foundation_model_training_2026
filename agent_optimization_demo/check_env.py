@@ -11,7 +11,7 @@ import subprocess
 
 import ray
 
-for name in ["ray", "torch", "torchvision", "PIL", "pyarrow", "boto3", "numpy"]:
+for name in ["ray", "vllm", "torch", "torchvision", "transformers", "PIL", "pyarrow"]:
     try:
         print(f"{name:12} {importlib.import_module(name).__version__}")
     except Exception as e:  # noqa: BLE001 - report every missing package
