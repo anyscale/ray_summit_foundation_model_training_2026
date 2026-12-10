@@ -71,7 +71,8 @@ def build(limit=None, gpus=1, batch_size=32, cpu_only_nodes=False):
         vLLMEngineProcessorConfig(
             model_source=MODEL,
             engine_kwargs=dict(dtype="half", max_model_len=4096, limit_mm_per_prompt={"image": 1},
-                               structured_outputs_config={"backend": "xgrammar"}),
+                               # Compact JSON: no free whitespace for the model to loop on.
+                               structured_outputs_config={"backend": "xgrammar", "disable_any_whitespace": True}),
             prepare_multimodal_stage=True,
             batch_size=batch_size,
             concurrency=gpus,
