@@ -1,0 +1,9 @@
+{
+  "run": "baseline",
+  "rows": 300,
+  "wall_s": 272.9,
+  "rows_per_s": 1.1,
+  "gpus_used": 1,
+  "gpu_util_pct": 68.8,
+  "schema_ok_pct": 65.3
+}

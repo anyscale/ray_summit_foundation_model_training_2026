@@ -1,0 +1,9 @@
+{
+  "run": "v3-1500",
+  "rows": 1500,
+  "wall_s": 466.3,
+  "rows_per_s": 3.22,
+  "gpus_used": 1,
+  "gpu_util_pct": 73.5,
+  "schema_ok_pct": 99.9
+}

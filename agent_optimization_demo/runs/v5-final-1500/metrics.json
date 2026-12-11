@@ -1,0 +1,9 @@
+{
+  "run": "v5-final-1500",
+  "rows": 1500,
+  "wall_s": 215.0,
+  "rows_per_s": 6.98,
+  "gpus_used": 3,
+  "gpu_util_pct": 66.2,
+  "schema_ok_pct": 100.0
+}
