@@ -1,0 +1,10 @@
+{
+  "run": "v2-fixed-3gpu",
+  "rows": 300,
+  "wall_s": 178.7,
+  "rows_per_s": 1.68,
+  "gpus_used": 3,
+  "gpu_util_pct": 36.9,
+  "schema_ok_pct": 100.0,
+  "finished_at": "2026-12-10 22:09:54"
+}

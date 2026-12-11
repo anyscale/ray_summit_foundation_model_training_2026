@@ -1,0 +1,10 @@
+{
+  "run": "v1-raydatallm-3gpu",
+  "rows": 300,
+  "wall_s": 220.3,
+  "rows_per_s": 1.36,
+  "gpus_used": 1,
+  "gpu_util_pct": 48.7,
+  "schema_ok_pct": 100.0,
+  "finished_at": "2026-12-10 22:06:01"
+}

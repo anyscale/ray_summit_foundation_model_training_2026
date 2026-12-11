@@ -1,0 +1,10 @@
+{
+  "run": "baseline",
+  "rows": 300,
+  "wall_s": 369.0,
+  "rows_per_s": 0.81,
+  "gpus_used": 1,
+  "gpu_util_pct": 50.7,
+  "schema_ok_pct": 65.0,
+  "finished_at": "2026-12-10 22:01:57"
+}

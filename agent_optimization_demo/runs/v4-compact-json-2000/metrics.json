@@ -1,0 +1,10 @@
+{
+  "run": "v4-compact-json-2000",
+  "rows": 2000,
+  "wall_s": 287.2,
+  "rows_per_s": 6.96,
+  "gpus_used": 3,
+  "gpu_util_pct": 57.4,
+  "schema_ok_pct": 100.0,
+  "finished_at": "2026-12-10 22:28:29"
+}

@@ -1,0 +1,174 @@
+Operator 0 ReadFiles: 
+
+Operator 1 ListFiles: 1 tasks executed, 1 blocks produced in 0.24s
+* Remote wall time: 239.0ms min, 239.0ms max, 239.0ms mean, 239.0ms total
+* Remote cpu time: 232.42ms min, 232.42ms max, 232.42ms mean, 232.42ms total
+* Block transform time: 237.43ms min, 237.43ms max, 237.43ms mean, 237.43ms total
+* Output num rows per block: 1 min, 1 max, 1 mean, 1 total
+* Output size bytes per block: 137 min, 137 max, 137 mean, 137 total
+* Output rows per task: 1 min, 1 max, 1 mean, 1 tasks used
+* Tasks per node: 1 min, 1 max, 1 mean; 1 nodes used
+* Operator throughput:
+	* Total input num rows: 0 rows
+	* Total output num rows: 1 rows
+	* Ray Data throughput: 4.184032230935252 rows/s
+	* Estimated single task throughput: 4.184032230935252 rows/s
+
+Operator 2 ReadFiles: [execution cached]
+
+Operator 3 limit=5000: 1 tasks executed, 1 blocks produced in 0.22s
+* Remote wall time: 223.41ms min, 223.41ms max, 223.41ms mean, 223.41ms total
+* Remote cpu time: 39.47ms min, 39.47ms max, 39.47ms mean, 39.47ms total
+* Block transform time: 221.9ms min, 221.9ms max, 221.9ms mean, 221.9ms total
+* Output num rows per block: 5000 min, 5000 max, 5000 mean, 5000 total
+* Output size bytes per block: 1012261 min, 1012261 max, 1012261 mean, 1012261 total
+* Output rows per task: 5000 min, 5000 max, 5000 mean, 1 tasks used
+* Tasks per node: 1 min, 1 max, 1 mean; 1 nodes used
+* Operator throughput:
+	* Total input num rows: 10000 rows
+	* Total output num rows: 5000 rows
+	* Ray Data throughput: 22380.41996141303 rows/s
+	* Estimated single task throughput: 22380.41996141303 rows/s
+
+Operator 4 StreamingRepartition[num_rows_per_block=64,strict=False]: 1 tasks executed, 79 blocks produced in 8.26s
+* Remote wall time: 163.81us min, 1.87ms max, 286.71us mean, 22.65ms total
+* Remote cpu time: 159.11us min, 1.69ms max, 388.13us mean, 30.66ms total
+* Block transform time: 51.42us min, 741.63us max, 119.55us mean, 9.44ms total
+* Output num rows per block: 8 min, 64 max, 63 mean, 5000 total
+* Output size bytes per block: 1660 min, 13923 max, 12813 mean, 1012261 total
+* Output rows per task: 5000 min, 5000 max, 5000 mean, 1 tasks used
+* Tasks per node: 1 min, 1 max, 1 mean; 1 nodes used
+* Operator throughput:
+	* Total input num rows: 5000 rows
+	* Total output num rows: 5000 rows
+	* Ray Data throughput: 605.5024155487747 rows/s
+	* Estimated single task throughput: 220753.52449186007 rows/s
+
+Operator 5 SplitDownloadURIs(image_url): 79 tasks executed, 79 blocks produced in 14.04s
+* Remote wall time: 1.01ms min, 2.07ms max, 1.33ms mean, 104.79ms total
+* Remote cpu time: 1.07ms min, 2.29ms max, 1.41ms mean, 111.16ms total
+* Block transform time: 19.62us min, 54.37us max, 25.69us mean, 2.03ms total
+* Output num rows per block: 8 min, 64 max, 63 mean, 5000 total
+* Output size bytes per block: 1660 min, 13923 max, 12813 mean, 1012261 total
+* Output rows per task: 8 min, 64 max, 63 mean, 79 tasks used
+* Tasks per node: 79 min, 79 max, 79 mean; 1 nodes used
+* Operator throughput:
+	* Total input num rows: 5000 rows
+	* Total output num rows: 5000 rows
+	* Ray Data throughput: 356.1087965336781 rows/s
+	* Estimated single task throughput: 47716.58486327978 rows/s
+
+Operator 6 PlanDownloadBlocks(image_url): 79 tasks executed, 157 blocks produced in 68.84s
+* Remote wall time: 179.36us min, 4.07s max, 436.65ms mean, 68.55s total
+* Remote cpu time: 180.41us min, 274.8ms max, 27.45ms mean, 4.31s total
+* Block transform time: 93.06us min, 4.07s max, 436.27ms mean, 68.49s total
+* Output num rows per block: 6 min, 58 max, 31 mean, 5000 total
+* Output size bytes per block: 1049 min, 12006 max, 6460 mean, 1014346 total
+* Output rows per task: 8 min, 64 max, 63 mean, 79 tasks used
+* Tasks per node: 79 min, 79 max, 79 mean; 1 nodes used
+* Operator throughput:
+	* Total input num rows: 5000 rows
+	* Total output num rows: 5000 rows
+	* Ray Data throughput: 72.62719669798925 rows/s
+	* Estimated single task throughput: 72.93589501270297 rows/s
+
+Operator 7 DownloadURIBytes(image_url): 157 tasks executed, 157 blocks produced in 3036.41s
+* Remote wall time: 38.97ms min, 1.64s max, 490.05ms mean, 76.94s total
+* Remote cpu time: 21.03ms min, 625.26ms max, 166.67ms mean, 26.17s total
+* Block transform time: 37.82ms min, 1.63s max, 488.63ms mean, 76.71s total
+* Output num rows per block: 6 min, 58 max, 31 mean, 5000 total
+* Output size bytes per block: 83865 min, 1104183 max, 686807 mean, 107828710 total
+* Output rows per task: 6 min, 58 max, 31 mean, 157 tasks used
+* Tasks per node: 2 min, 108 max, 39 mean; 4 nodes used
+* Operator throughput:
+	* Total input num rows: 5000 rows
+	* Total output num rows: 5000 rows
+	* Ray Data throughput: 1.6466833951147986 rows/s
+	* Estimated single task throughput: 64.9878455945592 rows/s
+
+Operator 8 Map(_preprocess)->MapBatches(PrepareMultimodalUDF): 85 tasks executed, 85 blocks produced in 3285.97s
+* Remote wall time: 137.99ms min, 700.1ms max, 344.65ms mean, 29.3s total
+* Remote cpu time: 139.1ms min, 701.28ms max, 345.78ms mean, 29.39s total
+* Block transform time: 137.27ms min, 699.55ms max, 343.98ms mean, 29.24s total
+* Output num rows per block: 30 min, 86 max, 58 mean, 5000 total
+* Output size bytes per block: 16324260 min, 48866062 max, 31646338 mean, 2689938780 total
+* Output rows per task: 30 min, 86 max, 58 mean, 85 tasks used
+* Tasks per node: 21 min, 64 max, 42 mean; 2 nodes used
+* Operator throughput:
+	* Total input num rows: 5000 rows
+	* Total output num rows: 5000 rows
+	* Ray Data throughput: 1.5216215683718424 rows/s
+	* Estimated single task throughput: 170.677405721777 rows/s
+
+Operator 9 MapBatches(ChatTemplateUDF): 85 tasks executed, 85 blocks produced in 3285.63s
+* Remote wall time: 46.99ms min, 219.35ms max, 121.42ms mean, 10.32s total
+* Remote cpu time: 47.05ms min, 218.27ms max, 121.35ms mean, 10.31s total
+* Block transform time: 46.42ms min, 218.72ms max, 120.79ms mean, 10.27s total
+* Output num rows per block: 30 min, 86 max, 58 mean, 5000 total
+* Output size bytes per block: 16342092 min, 48917728 max, 31680669 mean, 2692856920 total
+* Output rows per task: 30 min, 86 max, 58 mean, 85 tasks used
+* Tasks per node: 21 min, 64 max, 42 mean; 2 nodes used
+* Operator throughput:
+	* Total input num rows: 5000 rows
+	* Total output num rows: 5000 rows
+	* Ray Data throughput: 1.5217793173664398 rows/s
+	* Estimated single task throughput: 484.4807908242578 rows/s
+
+Operator 10 MapBatches(TokenizeUDF): 85 tasks executed, 85 blocks produced in 3285.61s
+* Remote wall time: 52.16ms min, 194.08ms max, 124.62ms mean, 10.59s total
+* Remote cpu time: 67.45ms min, 237.08ms max, 151.6ms mean, 12.89s total
+* Block transform time: 51.51ms min, 193.46ms max, 123.98ms mean, 10.54s total
+* Output num rows per block: 30 min, 86 max, 58 mean, 5000 total
+* Output size bytes per block: 16354494 min, 48954103 max, 31704755 mean, 2694904228 total
+* Output rows per task: 30 min, 86 max, 58 mean, 85 tasks used
+* Tasks per node: 21 min, 64 max, 42 mean; 2 nodes used
+* Operator throughput:
+	* Total input num rows: 5000 rows
+	* Total output num rows: 5000 rows
+	* Ray Data throughput: 1.5217869960440409 rows/s
+	* Estimated single task throughput: 472.0327467068562 rows/s
+
+Operator 11 MapBatches(vLLMEngineStageUDF): 85 tasks executed, 85 blocks produced in 6442.49s
+* Remote wall time: 29.31s min, 162.37s max, 87.94s mean, 7474.8s total
+* Remote cpu time: 1.84s min, 25.09s max, 10.25s mean, 871.2s total
+* Block transform time: 29.31s min, 162.36s max, 87.94s mean, 7474.72s total
+* Output num rows per block: 30 min, 86 max, 58 mean, 5000 total
+* Output size bytes per block: 743416 min, 2386739 max, 1610832 mean, 136920791 total
+* Output rows per task: 30 min, 86 max, 58 mean, 85 tasks used
+* Tasks per node: 19 min, 35 max, 28 mean; 3 nodes used
+* Operator throughput:
+	* Total input num rows: 5000 rows
+	* Total output num rows: 5000 rows
+	* Ray Data throughput: 0.7760971037736505 rows/s
+	* Estimated single task throughput: 0.6689143551506029 rows/s
+
+Operator 12 MapBatches(DetokenizeUDF): 84 tasks executed, 84 blocks produced in 3561.97s
+* Remote wall time: 5.29ms min, 15.45ms max, 8.53ms mean, 716.3ms total
+* Remote cpu time: 5.41ms min, 16.08ms max, 8.71ms mean, 731.58ms total
+* Block transform time: 4.75ms min, 14.37ms max, 7.92ms mean, 664.9ms total
+* Output num rows per block: 34 min, 86 max, 59 mean, 5000 total
+* Output size bytes per block: 840850 min, 2386739 max, 1630009 mean, 136920791 total
+* Output rows per task: 34 min, 86 max, 59 mean, 84 tasks used
+* Tasks per node: 42 min, 42 max, 42 mean; 2 nodes used
+* Operator throughput:
+	* Total input num rows: 5000 rows
+	* Total output num rows: 5000 rows
+	* Ray Data throughput: 1.403718154349811 rows/s
+	* Estimated single task throughput: 6980.325752254202 rows/s
+
+Operator 13 Map(_postprocess)->Write: 84 tasks executed, 84 blocks produced in 6578.76s
+* Remote wall time: 23.86ms min, 83.15ms max, 34.15ms mean, 2.87s total
+* Remote cpu time: 13.01ms min, 35.83ms max, 20.82ms mean, 1.75s total
+* Block transform time: 21.9ms min, 79.08ms max, 32.06ms mean, 2.69s total
+* Output num rows per block: 1 min, 1 max, 1 mean, 84 total
+* Output size bytes per block: 172 min, 172 max, 172 mean, 14448 total
+* Output rows per task: 1 min, 1 max, 1 mean, 84 tasks used
+* Tasks per node: 28 min, 28 max, 28 mean; 3 nodes used
+* Operator throughput:
+	* Total input num rows: 5000 rows
+	* Total output num rows: 84 rows
+	* Ray Data throughput: 0.01276836395926915 rows/s
+	* Estimated single task throughput: 29.28653840042022 rows/s
+
+Dataset throughput:
+	* Ray Data throughput: 0.012595252774816417 rows/s
