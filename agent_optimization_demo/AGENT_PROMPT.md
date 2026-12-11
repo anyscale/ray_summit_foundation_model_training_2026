@@ -4,7 +4,7 @@ This is the prompt for the live demo. Paste it into Claude Code, started in this
 
 `pipeline.py` enriches our product catalog: parquet -> download -> decode -> Qwen3-VL -> JSON -> write. It is too slow. We have 38M products, and today it runs on one pod with 1 GPU and 10 CPUs. Fix it.
 
-- First load the `anyscale-workload-ray-data` skill (Anyscale's agent skill for Ray Data batch inference), and use its references and templates to find and fix the problems.
+- First load the `anyscale-workload-ray-data` skill (Anyscale's agent skill for Ray Data batch inference), and use its references and templates to find and fix the problems. Apply it to this pipeline: change `pipeline.py` in place, with no separate artifacts folder, and run everything here, with no Anyscale jobs or new workspaces. Where the skill says to ask the user, make the choice yourself and write it in `REPORT.md`.
 - Find the bottleneck from measurements, not by guessing. Every run writes `metrics.json` and `stats.txt` to `runs/<run-name>/` in this folder.
 - Quick runs: `python pipeline.py --run-name <name> --limit 300`. Keep `measure_run` so the numbers compare. Every run first starts the model, which takes about 3 minutes.
 - Run Python from this folder: on this workspace, `ray.init` uploads the current folder as the job's working directory.
