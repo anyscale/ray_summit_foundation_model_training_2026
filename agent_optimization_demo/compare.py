@@ -9,9 +9,10 @@ import os
 RUNS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "runs")
 COLUMNS = ["run", "rows", "wall_s", "rows_per_s", "gpus_used", "gpu_util_pct", "schema_ok_pct"]
 
-paths = sorted(glob.glob(f"{RUNS}/*/metrics.json"), key=os.path.getmtime)
-rows = [json.load(open(p)) for p in paths]
-widths = {c: max(len(c), *(len(str(r.get(c, ""))) for r in rows)) for c in COLUMNS} if rows else {}
+# Oldest first, by the time the run finished (runs without it sort by name).
+rows = sorted((json.load(open(p)) for p in glob.glob(f"{RUNS}/*/metrics.json")),
+              key=lambda r: (r.get("finished_at", ""), r.get("run", "")))
+widths = {c: max([len(c)] + [len(str(r.get(c, ""))) for r in rows]) for c in COLUMNS}
 print("  ".join(c.ljust(widths[c]) for c in COLUMNS))
 for r in rows:
     print("  ".join(str(r.get(c, "")).ljust(widths[c]) for c in COLUMNS))

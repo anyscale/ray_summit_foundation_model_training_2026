@@ -102,6 +102,7 @@ def measure_run(run_name, ds):
         "gpus_used": len(used),
         "gpu_util_pct": round(sum(used) / len(used), 1) if used else 0.0,
         "schema_ok_pct": round(100 * out["raw_output"].map(schema_ok).mean(), 1),
+        "finished_at": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
     stats = ds.stats()
     with open(os.path.join(run_dir, "stats.txt"), "w") as f:
