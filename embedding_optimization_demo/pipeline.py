@@ -91,6 +91,7 @@ def build(limit=None):
     ds = ray.data.read_parquet(CATALOG)
     if limit:
         ds = ds.limit(limit)
+    ds = ds.repartition(100)
     ds = ds.map_batches(fetch_and_decode, batch_size=16, concurrency=FETCH_CONCURRENCY)
     ds = ds.map_batches(Preprocess, batch_size=16, concurrency=PROCESS_CONCURRENCY)
     return ds.map_batches(Embedder, batch_size=EMB_BATCH_SIZE, num_gpus=1, num_cpus=1,
