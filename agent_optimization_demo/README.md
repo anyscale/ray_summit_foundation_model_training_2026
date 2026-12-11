@@ -37,13 +37,20 @@ python check_env.py
 python pipeline.py --run-name baseline --limit 300
 ```
 
-Every run writes two files to `/mnt/cluster_storage/catalog_demo/runs/<run-name>/`:
+Every run writes two files to `runs/<run-name>/` in this folder, so you can commit them with the branch:
 
 - `metrics.json`: rows/s, GPU utilization (from nvidia-smi), and `schema_ok_pct`: the % of records that
   parse as JSON and match the schema (4 keys, 3 attributes, 5 search tags)
 - `stats.txt`: Ray Data's stats for every operator: where the time went
 
 ## Step 3: give it to the agent
+
+Give each agent run its own branch and worktree, so its code changes and its `runs/` stay together:
+
+```bash
+git worktree add -b my-agent-run ../my-agent-run agent-optimization-demo
+cd ../my-agent-run/agent_optimization_demo
+```
 
 Start Claude Code in this folder and paste the prompt from `AGENT_PROMPT.md`. If a router or
 proxy is set in the shell, unset it first:

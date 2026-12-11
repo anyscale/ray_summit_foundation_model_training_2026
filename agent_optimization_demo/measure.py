@@ -3,10 +3,10 @@
     from measure import measure_run
     measure_run("baseline", ds)
 
-Writes to /mnt/cluster_storage/catalog_demo/runs/<run_name>/:
+Writes to runs/<run_name>/ in this folder (commit them with the branch):
   metrics.json  rows/s, GPU utilization, schema_ok % (records that match the schema)
   stats.txt     Ray Data's per-operator stats (where the time went)
-The output rows go to /mnt/cluster_storage/catalog_demo/output/<run_name>/.
+The output rows go to /mnt/cluster_storage/catalog_demo/<checkout folder>/output/<run_name>/.
 The output must have a `raw_output` column: the model's JSON text.
 """
 import json
@@ -18,7 +18,10 @@ import time
 import ray
 from ray.util.scheduling_strategies import NodeAffinitySchedulingStrategy
 
-DEMO_ROOT = "/mnt/cluster_storage/catalog_demo"
+HERE = os.path.dirname(os.path.abspath(__file__))
+RUNS_DIR = os.path.join(HERE, "runs")
+# One output folder per checkout (one worktree per branch), so runs of different branches do not mix.
+OUTPUT_DIR = os.path.join("/mnt/cluster_storage/catalog_demo", os.path.basename(os.path.dirname(HERE)), "output")
 
 
 @ray.remote(num_cpus=0)
@@ -70,8 +73,8 @@ def schema_ok(text):
 
 
 def measure_run(run_name, ds):
-    run_dir = os.path.join(DEMO_ROOT, "runs", run_name)
-    out_dir = os.path.join(DEMO_ROOT, "output", run_name)
+    run_dir = os.path.join(RUNS_DIR, run_name)
+    out_dir = os.path.join(OUTPUT_DIR, run_name)
     os.makedirs(run_dir, exist_ok=True)
 
     samplers, done = {}, threading.Event()

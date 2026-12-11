@@ -1,4 +1,4 @@
-"""Print every run's metrics side by side, oldest first.
+"""Print every run's metrics (runs/ in this folder) side by side, oldest first.
 
     python compare.py
 """
@@ -6,7 +6,7 @@ import glob
 import json
 import os
 
-RUNS = "/mnt/cluster_storage/catalog_demo/runs"
+RUNS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "runs")
 COLUMNS = ["run", "rows", "wall_s", "rows_per_s", "gpus_used", "gpu_util_pct", "schema_ok_pct"]
 
 paths = sorted(glob.glob(f"{RUNS}/*/metrics.json"), key=os.path.getmtime)
